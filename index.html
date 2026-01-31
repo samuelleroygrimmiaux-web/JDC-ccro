@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Hebdomadaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .agenda-wrapper {
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #667eea;
+            color: #333;
+        }
+
+        th:first-child {
+            width: 80px;
+        }
+
+        th:nth-child(2) {
+            width: 200px;
+        }
+
+        th:nth-child(3) {
+            width: 200px;
+        }
+
+        th:nth-child(4) {
+            width: 200px;
+        }
+
+        th:last-child {
+            width: 40px;
+            text-align: center;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: top;
+        }
+
+        .jour-cell {
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            color: #333;
+            writing-mode: horizontal-tb;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .checkbox-cell {
+            text-align: center;
+            background: #f9f9f9;
+        }
+
+        .checkbox-cell input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .planning-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .planning-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-top: 6px;
+            cursor: pointer;
+            accent-color: #667eea;
+            flex-shrink: 0;
+        }
+
+        .planning-item input[type="text"] {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .planning-item input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .planning-item input[type="checkbox"]:checked + input[type="text"] {
+            text-decoration: line-through;
+            color: #aaa;
+            background: #f5f5f5;
+        }
+
+        .planning-delete {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s ease;
+        }
+
+        .planning-delete:hover {
+            background: #ff5252;
+        }
+
+        .planning-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .add-task-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 0.2s ease;
+            align-self: flex-start;
+            margin-top: 8px;
+        }
+
+        .add-task-btn:hover {
+            background: #764ba2;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        tr:hover .checkbox-cell {
+            background: #eee;
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            background: #f5f5f5;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .btn-reset {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: #764ba2;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 0;
+            }
+
+            table {
+                min-width: 600px;
+            }
+
+            textarea {
+                min-height: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 Agenda Hebdomadaire</h1>
+            <p>Organisez votre semaine</p>
+        </div>
+
+        <div class="agenda-wrapper">
+            <button class="btn-reset" onclick="resetAgenda()">Réinitialiser l'agenda</button>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jour</th>
+                        <th>Cours</th>
+                        <th>À faire pour ce jour</th>
+                        <th>Ma planification</th>
+                        <th>✓</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="jour-cell">Lundi</td>
+                        <td><textarea id="cours-0" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-0" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-0" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-0"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Mardi</td>
+                        <td><textarea id="cours-1" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-1" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-1" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-1"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Mercredi</td>
+                        <td><textarea id="cours-2" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-2" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-2" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-2"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Jeudi</td>
+                        <td><textarea id="cours-3" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-3" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-3" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-3"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Vendredi</td>
+                        <td><textarea id="cours-4" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-4" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-4" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-4"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Samedi</td>
+                        <td><textarea id="cours-5" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-5" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-5" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-5"></td>
+                    </tr>
+                    <tr>
+                        <td class="jour-cell">Dimanche</td>
+                        <td><textarea id="cours-6" placeholder="Entrez vos cours..."></textarea></td>
+                        <td><textarea id="tache-6" placeholder="Tâches du jour..."></textarea></td>
+                        <td><div id="plan-6" class="planning-container"></div></td>
+                        <td class="checkbox-cell"><input type="checkbox" id="check-6"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>✨ Vos données sont sauvegardées automatiquement dans votre navigateur</p>
+        </div>
+    </div>
+
+    <script>
+        const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+
+        // Fonction pour ajouter une tâche
+        function addTaskToPlanning(dayIndex) {
+            const container = document.getElementById(`plan-${dayIndex}`);
+            const newTaskDiv = document.createElement('div');
+            newTaskDiv.className = 'planning-item';
+            
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.onchange = function() {
+                savePlanning(dayIndex);
+            };
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = 'Nouvelle tâche...';
+            input.onchange = function() {
+                savePlanning(dayIndex);
+            };
+            input.onkeyup = function() {
+                savePlanning(dayIndex);
+            };
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'planning-delete';
+            deleteBtn.textContent = '×';
+            deleteBtn.onclick = function() {
+                newTaskDiv.remove();
+                savePlanning(dayIndex);
+            };
+            
+            newTaskDiv.appendChild(checkbox);
+            newTaskDiv.appendChild(input);
+            newTaskDiv.appendChild(deleteBtn);
+            container.appendChild(newTaskDiv);
+        }
+
+        // Fonction pour ajouter le bouton "Ajouter une tâche"
+        function addAddButtonToPlanning(dayIndex) {
+            const container = document.getElementById(`plan-${dayIndex}`);
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-task-btn';
+            addBtn.textContent = '+ Ajouter une tâche';
+            addBtn.onclick = function() {
+                addTaskToPlanning(dayIndex);
+                savePlanning(dayIndex);
+            };
+            container.appendChild(addBtn);
+        }
+
+        // Fonction pour sauvegarder la planification
+        function savePlanning(dayIndex) {
+            const container = document.getElementById(`plan-${dayIndex}`);
+            const tasks = [];
+            
+            container.querySelectorAll('.planning-item').forEach(item => {
+                const checkbox = item.querySelector('input[type="checkbox"]');
+                const input = item.querySelector('input[type="text"]');
+                tasks.push({
+                    done: checkbox.checked,
+                    text: input.value
+                });
+            });
+            
+            localStorage.setItem(`planning-${dayIndex}`, JSON.stringify(tasks));
+        }
+
+        // Fonction pour charger la planification
+        function loadPlanning(dayIndex) {
+            const container = document.getElementById(`plan-${dayIndex}`);
+            const saved = localStorage.getItem(`planning-${dayIndex}`);
+            
+            if (saved) {
+                const tasks = JSON.parse(saved);
+                tasks.forEach(task => {
+                    addTaskToPlanning(dayIndex);
+                    const item = container.querySelector('.planning-item:last-child');
+                    item.querySelector('input[type="checkbox"]').checked = task.done;
+                    item.querySelector('input[type="text"]').value = task.text;
+                });
+            }
+            
+            addAddButtonToPlanning(dayIndex);
+        }
+
+        // Charger les données sauvegardées au chargement
+        window.addEventListener('load', function() {
+            jours.forEach((jour, index) => {
+                const savedCours = localStorage.getItem(`cours-${index}`);
+                const savedTache = localStorage.getItem(`tache-${index}`);
+                const savedCheck = localStorage.getItem(`check-${index}`);
+
+                if (savedCours) document.getElementById(`cours-${index}`).value = savedCours;
+                if (savedTache) document.getElementById(`tache-${index}`).value = savedTache;
+                if (savedCheck === 'true') document.getElementById(`check-${index}`).checked = true;
+                
+                loadPlanning(index);
+            });
+        });
+
+        // Sauvegarder les données à chaque changement
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                localStorage.setItem(this.id, this.value);
+            });
+        });
+
+        document.querySelectorAll('input[type="checkbox"].checkbox-cell input').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                localStorage.setItem(this.id, this.checked);
+            });
+        });
+
+        // Réinitialiser l'agenda
+        function resetAgenda() {
+            if (confirm('Êtes-vous sûr de vouloir réinitialiser tout l\'agenda ?')) {
+                jours.forEach((jour, index) => {
+                    document.getElementById(`cours-${index}`).value = '';
+                    document.getElementById(`tache-${index}`).value = '';
+                    document.getElementById(`check-${index}`).checked = false;
+
+                    localStorage.removeItem(`cours-${index}`);
+                    localStorage.removeItem(`tache-${index}`);
+                    localStorage.removeItem(`planning-${index}`);
+                    localStorage.removeItem(`check-${index}`);
+                    
+                    const container = document.getElementById(`plan-${index}`);
+                    container.innerHTML = '';
+                    addAddButtonToPlanning(index);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
